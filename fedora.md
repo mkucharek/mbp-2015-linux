@@ -9,7 +9,7 @@ The Mac is moving from Omarchy to a family laptop used for gaming. Gaming needs 
 | Distro | Kernel (2026-11-05) | When the fix arrives on its own |
 | --- | --- | --- |
 | Kubuntu 26.04 LTS, Linux Mint | Ubuntu 7.0.0-42 | Only if Ubuntu picks up the backport, or with a later HWE kernel, possibly most of 2027 |
-| Fedora 45 KDE | 7.2.15, updated every few days | With 7.3.4, which has the backport (kernel.org release 2026-11-10; in Fedora's updates-testing as of 2026-11-14) |
+| Fedora 45 KDE | 7.2.15, updated every few days | With 7.3.4, which has the backport (kernel.org release 2026-11-10). Confirmed on 7.3.6-300.fc45 (2026-11-30): the stock module works, no patch needed |
 
 Checked for Fedora 45:
 
@@ -85,7 +85,7 @@ cat /sys/power/mem_sleep                         # s2idle [deep]
 echo +30 | sudo tee /sys/class/rtc/rtc0/wakealarm && systemctl suspend   # wakes after 30 s; Wi-Fi back in a few s
 ```
 
-Tested on 7.2.15-300.fc45: the build takes about 6 minutes, the module resets the GPU at load (VRAM at `0x000000F400000000`), and an S3 cycle through `systemctl suspend` works, with Wi-Fi reconnected about 5 s after resume. On 7.3.3-300.fc45 (2026-11-14) the patch still applies cleanly and the module works the same way.
+Tested on 7.2.15-300.fc45: the build takes about 6 minutes, the module resets the GPU at load (VRAM at `0x000000F400000000`), and an S3 cycle through `systemctl suspend` works, with Wi-Fi reconnected about 5 s after resume. On 7.3.3-300.fc45 (2026-11-14) the patch still applies cleanly and the module works the same way. From 7.3.6-300.fc45 (2026-11-30) the stock module has the fix: it logs `PCI CONFIG reset`, `GPU posting now...` and VRAM at `0x000000F400000000`, with empty taint, and an S3 cycle through `systemctl suspend` works. The guard and `~/src/fedora-kernel` were removed then.
 
 The guard tells the modules apart differently than on Arch: Fedora builds without `CONFIG_MODULE_SRCVERSION_ALL`, so neither module has a `srcversion`. The patched one shows `O` (out-of-tree) in `/sys/module/amdgpu/taint`, and the stock one doesn't.
 
@@ -280,5 +280,6 @@ DNS filtering works on whole domains only: chat inside games and comments on all
 - [ ] Camera (optional)
 - [ ] Take good SMC/EC dumps with `smc/smc-ec-dump.sh`
 - [x] Rebuild the patched module for 7.3.3 (2026-11-14)
-- [ ] Once Fedora's 7.3.4 is out of updates-testing: check the stock module, then remove the guard (see [Patched amdgpu module](#patched-amdgpu-module))
+- [x] Check the stock module on a fixed kernel and remove the guard (7.3.6, 2026-11-30)
+- [ ] Delete the leftover `/usr/lib/modules/7.2.15-300.fc45.x86_64/` and `7.3.3-300.fc45.x86_64/` directories once dnf removes those kernels
 - [ ] Optional: build a kernel with the MTRR patch and send a Tested-by for it upstream
